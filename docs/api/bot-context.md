@@ -24,6 +24,10 @@ bot.event.message.onGroupMessage(async (bot, event) => {
 | `messageId` | `number \| undefined` | 消息 ID |
 | `isOwner` | `boolean` | 是否为配置的 bot 主人 |
 | `isAdmin` | `boolean` | 群主/群管理，私聊中仅主人 |
+| `mentions` | `number[]` | 被 @ 的 QQ 号列表（不含 @全体） |
+| `isAtAll` | `boolean` | 是否 @ 了全体成员 |
+| `isAtMe` | `boolean` | 是否 @ 了当前 bot |
+| `isMentioned` | `boolean` | 是否 @ 了 bot 或全体成员 |
 | `text` | `string` | 消息中的纯文本 |
 
 ## 方法

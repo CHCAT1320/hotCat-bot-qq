@@ -55,6 +55,8 @@ export interface BotConfig {
     commandPrefix?: string | string[];
     /** 命令冷却时是否回复提示，默认 false */
     commandCooldownReply?: boolean;
+    /** 是否允许 @bot 后直接跟命令名（无前缀），默认 false */
+    commandMention?: boolean;
     /** 日志配置，等价于 BotConsole.configure() */
     log?: BotConsoleOptions;
 }
@@ -135,6 +137,7 @@ export class BotClient {
         this.command = new BotCommandSystem(this, {
             prefix: config.commandPrefix,
             cooldownReply: config.commandCooldownReply,
+            mentionCommand: config.commandMention,
         });
         this.nickname = null;
         this.id = null;

@@ -53,6 +53,8 @@ export interface CommandSystemOptions {
     prefix?: string | string[];
     /** 冷却中是否回复提示，默认 false */
     cooldownReply?: boolean;
+    /** 是否允许 @bot 后直接跟命令名（无前缀），默认 false */
+    mentionCommand?: boolean;
 }
 
 /**
@@ -71,6 +73,7 @@ export class BotCommandSystem {
     private cooldowns = new Map<string, number>();
     private prefixes: string[];
     private cooldownReply: boolean;
+    private mentionCommand: boolean;
     private attached = false;
     private groupHandler = (bot: BotClient, event: MessageEventLike) => this.handle(bot, event);
     private privateHandler = (bot: BotClient, event: MessageEventLike) => this.handle(bot, event);
@@ -78,12 +81,14 @@ export class BotCommandSystem {
     constructor(private bot: BotClient, options: CommandSystemOptions = {}) {
         this.prefixes = this.normalizePrefixes(options.prefix);
         this.cooldownReply = options.cooldownReply ?? false;
+        this.mentionCommand = options.mentionCommand ?? false;
     }
 
     /** 修改命令系统配置，可在运行时调用 */
     configure(options: CommandSystemOptions): this {
         if (options.prefix !== undefined) this.setPrefix(options.prefix);
         if (options.cooldownReply !== undefined) this.setCooldownReply(options.cooldownReply);
+        if (options.mentionCommand !== undefined) this.setMentionCommand(options.mentionCommand);
         return this;
     }
 
@@ -101,6 +106,12 @@ export class BotCommandSystem {
     /** 设置冷却时是否回复提示 */
     setCooldownReply(enabled: boolean): this {
         this.cooldownReply = enabled;
+        return this;
+    }
+
+    /** 设置是否允许 @bot 后直接跟命令名 */
+    setMentionCommand(enabled: boolean): this {
+        this.mentionCommand = enabled;
         return this;
     }
 
@@ -176,10 +187,17 @@ export class BotCommandSystem {
 
     private async handle(bot: BotClient, event: MessageEventLike): Promise<void> {
         const text = this.extractText(event);
-        const prefix = this.prefixes.find((p) => text.startsWith(p));
-        if (!prefix) return;
+        let body = '';
 
-        const body = text.slice(prefix.length).trim();
+        const prefix = this.prefixes.find((p) => text.startsWith(p));
+        if (prefix) {
+            body = text.slice(prefix.length).trim();
+        } else if (this.mentionCommand && this.isBotMentioned(bot, event)) {
+            body = text.trim();
+        } else {
+            return;
+        }
+
         if (!body) return;
         const [rawName, ...args] = body.split(/\s+/);
         if (!rawName) return;
@@ -251,5 +269,10 @@ export class BotCommandSystem {
                 .trim();
         }
         return (event.raw_message ?? '').trim();
+    }
+
+    private isBotMentioned(bot: BotClient, event: MessageEventLike): boolean {
+        if (bot.id == null || !Array.isArray(event.message)) return false;
+        return event.message.some((segment) => segment.type === 'at' && String(segment.data.qq) === String(bot.id));
     }
 }

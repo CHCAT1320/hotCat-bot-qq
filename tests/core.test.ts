@@ -94,6 +94,38 @@ describe('BotCommandSystem', () => {
         await new Promise((resolve) => setTimeout(resolve, 30));
         expect(result).toEqual({ args: ['c'], owner: true });
     });
+
+    test('supports @bot mention detection and mention commands', async () => {
+        const bot = new BotClient({ baseUrl: 'ws://127.0.0.1:1/', owner: 123, handleSignals: false, autoLoadPlugins: false, storagePath: join(root, 'bot-mention.json'), commandMention: true });
+        bot.id = 123;
+        let ran = false;
+        bot.command.command('ping', () => { ran = true; });
+        bot.command.attach();
+
+        const ctx = bot.context({
+            group_id: 1,
+            user_id: 456,
+            message: [{ type: 'at', data: { qq: '123' } }],
+        });
+        expect(ctx.isAtMe).toBe(true);
+        expect(ctx.isMentioned).toBe(true);
+        expect(ctx.mentions).toEqual([123]);
+
+        (bot.api.napcat as any).emit('message.group', {
+            group_id: 1,
+            user_id: 456,
+            message_id: 3,
+            sub_type: 'normal',
+            message: [
+                { type: 'at', data: { qq: '123' } },
+                { type: 'text', data: { text: ' ping' } },
+            ],
+            raw_message: '[CQ:at,qq=123] ping',
+            sender: { role: 'member', nickname: 'tester' },
+        });
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        expect(ran).toBe(true);
+    });
 });
 
 describe('BotClient status', () => {

@@ -34,15 +34,27 @@ console.log(bot.command.getPrefixes())
 
 `BotConfig.commandPrefix` 只是创建时的快捷方式，最终仍由 `bot.command` 管理。
 
+如果希望 `@bot ping` 这种不带前缀的写法也能触发命令：
+
+```ts
+const bot = new BotClient({
+    // ...
+    commandMention: true,
+})
+
+// 或运行时开启
+bot.command.setMentionCommand(true)
+```
+
 ## 方法
 
 ### configure(options)
 
 ```ts
-bot.command.configure({ prefix: ['#', '/'], cooldownReply: true })
+bot.command.configure({ prefix: ['#', '/'], cooldownReply: true, mentionCommand: true })
 ```
 
-运行时修改前缀和冷却提示。
+运行时修改前缀、冷却提示和 @ 触发。
 
 ### setPrefix(prefix)
 
@@ -68,6 +80,14 @@ bot.command.setCooldownReply(true)
 ```
 
 设置冷却时是否回复提示。
+
+### setMentionCommand(enabled)
+
+```ts
+bot.command.setMentionCommand(true)
+```
+
+设置是否允许 `@bot 命令` 不带前缀直接触发，默认关闭。
 
 ### command(names, handler, options?)
 

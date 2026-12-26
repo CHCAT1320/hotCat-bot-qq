@@ -40,6 +40,7 @@ interface BotConfig {
 | `storagePath` | `string` | 否 | 存储文件路径，默认 `./data/storage.json` |
 | `commandPrefix` | `string \| string[]` | 否 | 命令前缀，默认 `#` |
 | `commandCooldownReply` | `boolean` | 否 | 命令冷却时是否回复提示，默认 false |
+| `commandMention` | `boolean` | 否 | 是否允许 `@bot 命令` 无前缀触发，默认 false |
 | `log` | `BotConsoleOptions` | 否 | 日志配置，等价于 `BotConsole.configure()` |
 
 ### 依赖注入

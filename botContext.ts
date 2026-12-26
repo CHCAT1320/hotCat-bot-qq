@@ -52,6 +52,34 @@ export class MessageContext {
         return this.event.sender?.role === 'admin' || this.event.sender?.role === 'owner';
     }
 
+    /** @ 到的 QQ 号列表（不含 @全体） */
+    get mentions(): number[] {
+        if (!Array.isArray(this.event.message)) return [];
+        return this.event.message
+            .filter((segment) => segment.type === 'at')
+            .map((segment) => String(segment.data.qq ?? ''))
+            .filter((qq) => qq !== '' && qq !== 'all')
+            .map((qq) => Number(qq))
+            .filter((qq) => Number.isFinite(qq));
+    }
+
+    /** 是否 @ 了全体成员 */
+    get isAtAll(): boolean {
+        if (!Array.isArray(this.event.message)) return false;
+        return this.event.message.some((segment) => segment.type === 'at' && segment.data.qq === 'all');
+    }
+
+    /** 是否 @ 了当前 bot */
+    get isAtMe(): boolean {
+        if (this.bot.id == null) return false;
+        return this.mentions.includes(this.bot.id);
+    }
+
+    /** 是否 @ 了 bot 或全体成员 */
+    get isMentioned(): boolean {
+        return this.isAtMe || this.isAtAll;
+    }
+
     /** 提取消息中的纯文本内容 */
     get text(): string {
         if (Array.isArray(this.event.message)) {
